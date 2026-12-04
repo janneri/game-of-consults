@@ -68,7 +68,12 @@ app.post('/remove-bot', (req, res) => {
 
 // Start game endpoint
 app.post('/start-game', (req, res) => {
-  const started = gameEngine.startGame();
+  const rounds = req.body?.rounds;
+  if (rounds !== undefined && (typeof rounds !== 'number' || !Number.isSafeInteger(rounds) || rounds < 1)) {
+    return res.status(400).json({ error: 'Rounds must be a positive whole number.' });
+  }
+
+  const started = gameEngine.startGame(rounds);
   if (!started) {
     const state = gameEngine.getState();
     if (state.phase !== 'start') {

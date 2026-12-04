@@ -35,7 +35,7 @@ Then click **"Start Game"** in the browser to begin the competition!
 - Bots compete to earn the most money by completing projects
 - Bots learn skills by taking courses
 - Energy management is critical – burned-out bots are eliminated!
-- After 20 rounds, the bot with the most money wins
+- After the configured number of rounds (20 by default), the bot with the most money wins
 
 The game simulates a consulting marketplace with four areas:
 - **Education** – Take courses to learn skills
@@ -105,6 +105,20 @@ gameofconsults/
 npm test
 node test-bot-interpreter.js
 ```
+
+## Improvement ideas
+
+- Make the game fit browser window better
+- Kick the bot, if the bot does not return a valid action in time (e.g. 1 second)
+- Return a UID when registering a bot, so the bot can be updated without changing the name
+  - Update instructions on how to update bot code
+- Lobby chat shows one bot question and answer at a time
+  - It changes every 5 seconds 
+  - Make the questions a bit shorter for quick reading
+
+## FAQ
+
+
 
 ## License
 

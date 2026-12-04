@@ -143,13 +143,17 @@ export class GameEngine {
     }
 
     // Manual start - only start if bots exist
-    startGame(): boolean {
+    startGame(rounds = this.playRounds): boolean {
         if (this.state.phase !== 'start') {
             return false;
         }
         if (this.state.bots.length === 0) {
             return false;
         }
+        if (!Number.isSafeInteger(rounds) || rounds < 1) {
+            return false;
+        }
+        this.playRounds = rounds;
         this.setPhase('play');
         return true;
     }

@@ -686,6 +686,40 @@
             font-weight: bold;
         }
 
+        .round-count-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: #aaa;
+            font-weight: bold;
+        }
+
+        .start-action-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .start-action-row .start-button {
+            margin-top: 0;
+        }
+
+        .round-count-control input {
+            width: 110px;
+            padding: 9px 12px;
+            border: 2px solid #00d9ff;
+            border-radius: 8px;
+            background: #0a0a15;
+            color: #eee;
+            font-size: 16px;
+            text-align: center;
+        }
+
         /* Control Buttons */
         .control-buttons {
             display: flex;
@@ -1153,11 +1187,17 @@
 
                 <p style="margin-top: 20px; font-size: 16px;">See local starter bots in the <strong>bots/</strong> folder</p>
 
-                <button class="start-button" id="start-game-btn" onclick="startGame()">
-                    ▶️ Start Game
-                </button>
+                <div class="start-action-row">
+                    <div class="round-count-control">
+                        <label for="round-count-input">Rounds to play</label>
+                        <input id="round-count-input" type="number" min="1" step="1" value="20" required>
+                    </div>
+                    <button class="start-button" id="start-game-btn" onclick="startGame()">
+                        ▶️ Start Game
+                    </button>
+                </div>
                 <p style="font-size: 14px; color: #666; margin-top: 10px;">
-                    (Requires at least 1 bot)
+                    (Requires at least 1 bot and a positive whole-number round count)
                 </p>
 
                 <button class="reset-button" id="reset-game-btn" onclick="resetGame()">
@@ -1341,6 +1381,7 @@
         const gameEndStandings = document.getElementById('game-end-standings');
         const replayGameBtn = document.getElementById('replay-game-btn');
         let lastPhase = null;
+        let lastRoundsInputPhase = null;
         let currentState = null;
         let timerInterval = null;
         const botColors = {};
@@ -1636,11 +1677,15 @@
             const overlay = document.getElementById('start-overlay');
             const startBtn = document.getElementById('start-game-btn');
             const startBotCount = document.getElementById('start-bot-count');
+            const roundCountInput = document.getElementById('round-count-input');
 
             if (state.phase === 'start') {
                 overlay.style.display = 'flex';
                 startBotCount.textContent = state.bots.length;
                 startBtn.disabled = state.bots.length === 0;
+                if (lastRoundsInputPhase !== 'start') {
+                    roundCountInput.value = state.maxRounds;
+                }
                 // Render removable bot chips in the start overlay
                 const startBotList = document.getElementById('start-bot-list');
                 if (startBotList) {
@@ -1652,6 +1697,7 @@
                 const startBotList = document.getElementById('start-bot-list');
                 if (startBotList) startBotList.innerHTML = '';
             }
+            lastRoundsInputPhase = state.phase;
 
             // Attach remove button event listeners (event delegation)
             const startBotList = document.getElementById('start-bot-list');
@@ -1684,8 +1730,20 @@
 
         // Start game function
         async function startGame() {
+            const roundCountInput = document.getElementById('round-count-input');
+            const rounds = Number(roundCountInput.value);
+            if (!Number.isSafeInteger(rounds) || rounds < 1) {
+                alert('Please enter a positive whole number of rounds.');
+                roundCountInput.focus();
+                return;
+            }
+
             try {
-                const response = await fetch('/start-game', { method: 'POST' });
+                const response = await fetch('/start-game', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({rounds}),
+                });
                 const result = await response.json();
                 if (!response.ok) {
                     alert(result.error || 'Failed to start game');

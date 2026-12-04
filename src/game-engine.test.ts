@@ -42,6 +42,28 @@ describe('GameEngine lobby questions', () => {
         }));
     });
 
+    it('uses the requested round count when starting', () => {
+        jest.spyOn(BotInterpreter.prototype, 'run')
+            .mockResolvedValue({type: 'chat', message: 'Ready to advise.'});
+        const game = new GameEngine();
+
+        game.registerBot({name: 'Consultant', code: '(rest)'});
+        expect(game.startGame(7)).toBe(true);
+        expect(game.getState().maxRounds).toBe(7);
+        game.resetGame();
+    });
+
+    it('rejects a non-positive or fractional round count', () => {
+        jest.spyOn(BotInterpreter.prototype, 'run')
+            .mockResolvedValue({type: 'chat', message: 'Ready to advise.'});
+        const game = new GameEngine();
+        game.registerBot({name: 'Consultant', code: '(rest)'});
+
+        expect(game.startGame(0)).toBe(false);
+        expect(game.startGame(1.5)).toBe(false);
+        expect(game.getState().phase).toBe('start');
+    });
+
     it('includes the bot name in invalid activity events', async () => {
         jest.spyOn(BotInterpreter.prototype, 'run')
             .mockResolvedValueOnce({type: 'chat', message: 'Ready to advise.'})
