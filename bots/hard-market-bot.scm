@@ -1,33 +1,25 @@
-;; The game supplies `state` each turn: a snapshot containing bots, projects,
-;; courses, and other game data. `self` selects this bot from that snapshot.
-;; `let*` stores values under readable names, evaluating bindings in order.
+;; Prioritize hard-market projects by reward, offering the most valuable one
+;; this bot can already do. This example does not study.
 (let* ((me (self state))
-       (my-energy (energy me))
        (my-area (area me))
-       ;; `projects` gets the project list. `find` tests each project with the
-       ;; function made by `lambda`; it returns the first match or #f.
-       ;; `project-area` reads a project's area, and `has-enough-skills`
-       ;; checks this bot against that project's requirements.
+       ;; `sort` puts higher rewards first. The comparator reads each project's
+       ;; reward from its association list; `find` then picks the first match.
+       (ranked-projects (sort (projects state)
+                              (lambda (left right)
+                                (> (cdr (assoc 'reward left))
+                                   (cdr (assoc 'reward right))))))
        (project (find (lambda (p)
                         (and (string=? (project-area p) "hard-market")
                              (has-enough-skills me p)))
-                      (projects state))))
-  ;; `cond` tests each condition in order and returns the action for the first
-  ;; true condition.
+                      ranked-projects)))
   (cond
     ((string=? (game-phase state) "start")
-     (chat "I would diagnose root causes, test assumptions against evidence, align stakeholders, and track measurable outcomes."))
-    ;; Save energy: rest if already in relaxation, otherwise move there.
-    ((< my-energy 30)
-     (if (string=? my-area "relaxation")
-         (rest)
-         (move "relaxation")))
-    ;; `find` returned a project; get its ID and offer to work on it.
+     (chat "I would test the root cause with evidence, align stakeholders, and track measurable outcomes."))
     (project
-     (offer-project (project-id project)))
-    ;; Learn from a course by passing its ID to `study`.
-    ((string=? my-area "education")
-     (study "ml-intro"))
-    ;; If there is no suitable project yet, go to education.
+     (if (string=? my-area "hard-market")
+         (offer-project (project-id project))
+         (move "hard-market")))
+    ((string=? my-area "hard-market")
+     (rest))
     (else
-     (move "education"))))
+     (move "hard-market"))))

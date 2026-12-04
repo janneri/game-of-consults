@@ -137,7 +137,7 @@ The starter bots use these same building blocks: `let*` stores values, `if` and 
 - **Game Info**
   - `(projects state)` — List of all projects (alias for `get-projects`).
   - `(courses state)` — List of all available courses.
-  - `(game-phase state)` — Returns `"start"` in the lobby, `"play"` during the game, and `"end"` after the game.
+  - `(game-phase state)` — Returns `"start"` (lobby), `"play"`, or `"end"`.
   - `(lobby-question state)` — Returns this bot's consulting question before the game starts, or `#f` when there is no lobby question.
 - **Actions**
   - `(rest)` — Returns a rest action.
@@ -146,7 +146,7 @@ The starter bots use these same building blocks: `let*` stores values, `if` and 
   - `(offer-project project-id)` — Offer to work on a project.
   - `(chat message)` — Send a chat message.
 
-Use `game-phase` as the first branch of your existing `cond` to answer in the lobby, then keep the gameplay branches unchanged:
+Use the server-provided `game-phase` helper as the first branch of your `cond` to answer in the lobby:
 
 ```scheme
 (let* ((me (self state))
@@ -159,6 +159,7 @@ Use `game-phase` as the first branch of your existing `cond` to answer in the lo
     (else
      (move "easy-market"))))
 ```
+
 - **Project/Course Helpers**
   - `(has-enough-skills bot project)` — Returns `#t` if `bot` has all required skills for `project`, else `#f`.
   - `(project-area project)` — Returns the area of a project.
@@ -172,6 +173,16 @@ Use `game-phase` as the first branch of your existing `cond` to answer in the lo
   - `(find pred lst)` — Returns the first element in `lst` for which `pred` returns `#t`, or `#f` if none.
     - See the example bot code above for how to use `find` in practice.
     - Note: Scheme (R5RS) does not include a built-in find or filter function in its standard library
+  - `(sort lst before?)` — Sorts `lst` using a comparator that returns `#t` when its first argument should come before its second. The hard-market example sorts projects by reward.
+
+### Starter Bot Examples
+
+Each starter bot demonstrates a different behavior:
+
+- `just-relax-bot.scm` demonstrates choosing a random lobby answer from a list and moving to relaxation to rest.
+- `easy-market-bot.scm` demonstrates searching for the first easy-market project that matches the bot's current skills, with an energy threshold before it works.
+- `hard-market-bot.scm` demonstrates sorting projects by reward before choosing a hard-market project the bot can do. It does not study.
+- `study-hard-bot.scm` demonstrates matching a project's missing skill to an available course that teaches it. It does not rest or make project offers.
 
 ### Available Courses
 Courses teach multiple skills at once:
