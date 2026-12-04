@@ -249,6 +249,11 @@ export class GameEngine {
     private addEvent(type: GameEvent['type'], botName: string, detail: string) {
         // Do not log 'move' events to recentEvents (UI already shows movement)
         if (type === 'move') return;
+        if (type === 'invalid' &&
+            !detail.startsWith(`${botName} `) &&
+            !detail.startsWith(`${botName}:`)) {
+            detail = `${botName}: ${detail}`;
+        }
         this.state.recentEvents.push({type, round: this.state.round, botName, detail});
         if (this.state.recentEvents.length > 30) {
             this.state.recentEvents = this.state.recentEvents.slice(-30);

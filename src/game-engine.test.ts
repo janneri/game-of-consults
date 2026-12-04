@@ -41,4 +41,23 @@ describe('GameEngine lobby questions', () => {
             answer: 'Did not answer',
         }));
     });
+
+    it('includes the bot name in invalid activity events', async () => {
+        jest.spyOn(BotInterpreter.prototype, 'run')
+            .mockResolvedValueOnce({type: 'chat', message: 'Ready to advise.'})
+            .mockResolvedValue({type: 'invalid', reason: 'unbound symbol: game-phase'});
+        const game = new GameEngine();
+
+        game.registerBot({name: 'Janne1', code: '(rest)'});
+        await new Promise<void>(resolve => setImmediate(resolve));
+        expect(game.startGame()).toBe(true);
+
+        await new Promise<void>(resolve => setTimeout(resolve, 20));
+        expect(game.getState().recentEvents).toContainEqual(expect.objectContaining({
+            type: 'invalid',
+            botName: 'Janne1',
+            detail: 'Janne1: unbound symbol: game-phase',
+        }));
+        game.resetGame();
+    });
 });
