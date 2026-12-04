@@ -183,6 +183,15 @@ export class BotInterpreter {
   "Returns a chat action."
   (list 'chat message))
 
+(define (lobby-question state)
+  "Returns the question assigned to this bot in the lobby, or #f outside a lobby interview."
+  (let ((entry (assoc 'lobbyQuestion state)))
+    (if entry (cdr entry) #f)))
+
+(define (game-phase state)
+  "Returns the current game phase: start (lobby), play, or end."
+  (cdr (assoc 'phase state)))
+
 ;; Game Query Functions
 (define (get-projects state)
   "Returns the list of all available projects"
@@ -309,8 +318,11 @@ export class BotInterpreter {
 
         // Add currentBotName to the Scheme state if present
         const currentBotNameEntry = state.currentBotName ? `(currentBotName . "${state.currentBotName}") ` : '';
+        const lobbyQuestionEntry = state.lobbyQuestion
+            ? `(lobbyQuestion . ${this.toSchemeLiteral(state.lobbyQuestion)}) `
+            : '';
 
-        return `(define state '(${currentBotNameEntry}(round . ${state.round}) (bots . (${botsScheme.join(' ')})) (projects . (${projectsScheme.join(' ')})) (courses . (${coursesScheme.join(' ')})) (areas . (${areasList})) (maxRounds . ${state.maxRounds}) (phase . "${state.phase}")))`;
+        return `(define state '(${currentBotNameEntry}${lobbyQuestionEntry}(round . ${state.round}) (bots . (${botsScheme.join(' ')})) (projects . (${projectsScheme.join(' ')})) (courses . (${coursesScheme.join(' ')})) (areas . (${areasList})) (maxRounds . ${state.maxRounds}) (phase . "${state.phase}")))`;
     }
 
     // Run bot code with the game state and built-in helpers

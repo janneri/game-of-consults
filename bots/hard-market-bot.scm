@@ -15,6 +15,8 @@
   ;; `cond` tests each condition in order and returns the action for the first
   ;; true condition.
   (cond
+    ((string=? (game-phase state) "start")
+     (chat "I would diagnose root causes, test assumptions against evidence, align stakeholders, and track measurable outcomes."))
     ;; Save energy: rest if already in relaxation, otherwise move there.
     ((< my-energy 30)
      (if (string=? my-area "relaxation")

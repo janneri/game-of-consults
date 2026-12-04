@@ -30,7 +30,7 @@ export interface Project {
 
 export type GamePhase = 'start' | 'play' | 'end';
 
-export type GameEventType = 'move' | 'study' | 'rest' | 'project' | 'collab' | 'fail' | 'invalid' | 'chat';
+export type GameEventType = 'move' | 'study' | 'rest' | 'project' | 'collab' | 'fail' | 'invalid' | 'chat' | 'lobby-chat';
 
 export type BotAction =
   | { type: 'rest' }
@@ -46,6 +46,8 @@ export interface GameEvent {
   round: number;
   botName: string;
   detail: string;
+  question?: string;
+  answer?: string;
 }
 
 export interface GameState {
@@ -59,4 +61,5 @@ export interface GameState {
   phaseEndsAt?: number;
   recentEvents: GameEvent[];
   currentBotName?: string;
+  lobbyQuestion?: string;
 }

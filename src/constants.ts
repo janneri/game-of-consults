@@ -119,6 +119,14 @@ export const RELAXATION_ACTIVITIES = [
 
 export const RELAXATION_ENERGY_RANGE = { min: 10, max: 30 };
 
+export const LOBBY_QUESTIONS = [
+  'A fixed-price cloud migration is 30% behind schedule, dependencies are undocumented, and the client refuses scope changes. What would you do in the first 48 hours to reduce delivery risk?',
+  'A client KPI improved after your recommendation, but the result may be seasonal and there is no control group. How would you test attribution and communicate your confidence?',
+  'An executive-sponsored transformation has poor frontline adoption. How would you distinguish capability gaps, incentive misalignment, and change fatigue, and what would you do about each?',
+  'Your firm has a commercial partnership with one of the vendors being considered for a client. How would you protect the independence of your recommendation and communicate the conflict?',
+  'Two initiatives in a client business case claim the same financial benefits. How would you reconcile the baseline, assign ownership, and avoid overstating the value?',
+];
+
 // --- Game Configuration Constants ---
 // Number of courses to show in the game (if you want to limit from all available)
 export const COURSES_PER_GAME = 5; // Set to desired number, or COURSES.length for all

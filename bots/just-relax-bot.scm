@@ -6,6 +6,8 @@
        (my-area (area me)))
   ;; `cond` checks each condition in order and takes the first matching action.
   (cond
+    ((string=? (game-phase state) "start")
+     (chat "I would listen first, check the facts, and agree practical next steps with the client."))
     ;; `string=?` compares strings. In relaxation, the `rest` helper returns
     ;; the action that restores energy.
     ((string=? my-area "relaxation")

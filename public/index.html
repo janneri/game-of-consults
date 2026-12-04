@@ -557,8 +557,47 @@
             padding: 50px;
             border-radius: 20px;
             max-width: 800px;
+            max-height: 95vh;
+            overflow-y: auto;
             text-align: center;
             box-shadow: 0 20px 60px rgba(0, 217, 255, 0.4);
+        }
+
+        .lobby-chat {
+            margin: 20px 0;
+            padding: 16px;
+            border: 1px solid rgba(0, 217, 255, 0.35);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.25);
+            text-align: left;
+        }
+
+        .lobby-chat h3 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+        }
+
+        .lobby-chat-messages {
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .lobby-chat-entry {
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .lobby-chat-entry:last-child {
+            border-bottom: 0;
+        }
+
+        .lobby-chat-bot {
+            color: #06ffa5;
+            font-weight: bold;
+            margin-bottom: 3px;
         }
 
         .start-image {
@@ -1102,6 +1141,13 @@
                 </div>
                 <div id="start-bot-list" class="mini-bots" style="justify-content:center;"></div>
 
+                <div class="lobby-chat" aria-live="polite">
+                    <h3>Lobby Chat</h3>
+                    <div class="lobby-chat-messages" id="lobby-chat">
+                        <div style="color:#888;font-size:13px;">Waiting for bots to answer...</div>
+                    </div>
+                </div>
+
                 <p>Register a bot using:</p>
                 <code>curl -X POST "<span id="register-bot-url"></span>?name=MyBot" \<br>  --data-binary @bots/easy-market-bot.scm</code>
 
@@ -1508,11 +1554,41 @@
 
 
         function highlightBotNames(detail) {
-            let result = detail;
+            let result = escapeHtml(detail);
             for (const name of knownBotNames) {
-                result = result.split(name).join(`<span class="event-bot-name">${name}</span>`);
+                const safeName = escapeHtml(name);
+                result = result.split(safeName).join(`<span class="event-bot-name">${safeName}</span>`);
             }
             return result;
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+            })[character]);
+        }
+
+        function renderLobbyChat(state) {
+            const chat = document.getElementById('lobby-chat');
+            if (!chat) return;
+            const events = (state.recentEvents || [])
+                .filter(event => event.type === 'lobby-chat')
+                .slice()
+                .reverse();
+
+            chat.innerHTML = events.length === 0
+                ? `<div style="color:#888;font-size:13px;">Waiting for bots to answer...</div>`
+                : events.map(event => `
+                    <div class="lobby-chat-entry">
+                        <div class="lobby-chat-bot">${escapeHtml(event.botName)}</div>
+                        <div><strong>Question:</strong> ${escapeHtml(event.question || '')}</div>
+                        <div><strong>Answer:</strong> ${escapeHtml(event.answer || 'Did not answer')}</div>
+                    </div>
+                `).join('');
         }
 
         function renderEventFeed(state) {
@@ -1522,12 +1598,19 @@
             for (const bot of (state.bots || [])) knownBotNames.add(bot.name);
             for (const ev of (state.recentEvents || [])) knownBotNames.add(ev.botName);
 
-            const events = (state.recentEvents || []).slice().reverse();
-            feed.innerHTML = `<div class="event-feed-title">Recent Activity</div>` + (
+            const events = (state.recentEvents || [])
+                .filter(event => state.phase === 'start' || event.type !== 'lobby-chat')
+                .slice()
+                .reverse();
+            const title = state.phase === 'start' ? 'Lobby Chat' : 'Recent Activity';
+            feed.innerHTML = `<div class="event-feed-title">${title}</div>` + (
                 events.length === 0
                     ? `<div style="color:#666;padding:10px;font-size:12px;">No activity yet...</div>`
                     : events.map(ev => {
-                        let detail = highlightBotNames(ev.detail);
+                        let detail = ev.type === 'lobby-chat'
+                            ? `${ev.botName} was asked: ${ev.question || ''} Answer: ${ev.answer || 'Did not answer'}`
+                            : ev.detail;
+                        detail = highlightBotNames(detail);
                         if (ev.type === 'rest') {
                             detail = formatRestEvent(detail);
                         }
@@ -1543,6 +1626,7 @@
             renderHeader(state);
             renderBotsAndProjectsByArea(state);
             renderLeaderboard(state);
+            renderLobbyChat(state);
             renderEventFeed(state);
 
             // Update summary-section footer

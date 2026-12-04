@@ -152,6 +152,14 @@ describe('BotInterpreter', () => {
         expect(result).toEqual({type: 'chat', message: 'I have the answer!'});
     });
 
+    it('should expose the lobby phase and question to the bot', async () => {
+        const question = 'How would you validate a consulting recommendation?';
+        const code = `(if (string=? (game-phase state) "start") (chat (lobby-question state)) (rest))`;
+        const state = {...minimalState, phase: 'start' as const, lobbyQuestion: question};
+        const result = await new BotInterpreter().run(code, state, 'Test');
+        expect(result).toEqual({type: 'chat', message: question});
+    });
+
     it('should rest if no suitable project is found', async () => {
         const code = `
           (let* ((me (self state))

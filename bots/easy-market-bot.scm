@@ -15,6 +15,9 @@
                       (projects state))))
   ;; `cond` checks these cases from top to bottom and runs the first match.
   (cond
+    ;; In the lobby, answer before choosing a gameplay action.
+    ((string=? (game-phase state) "start")
+     (chat "I would clarify the client's goals, validate assumptions with data, and agree on measurable next steps."))
     ;; If energy is low, rest when already relaxing; otherwise go there.
     ((< my-energy 30)
      (if (string=? my-area "relaxation")

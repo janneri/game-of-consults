@@ -14,6 +14,8 @@
                       (projects state))))
   ;; `cond` checks branches in order. `<` compares the numeric skill level.
   (cond
+    ((string=? (game-phase state) "start")
+     (chat "I would clarify the objective, validate the evidence, and prioritize options by impact, feasibility, and risk."))
     ;; Study python-basics if this bot has not learned Python yet.
     ((< python-level 1)
      (if (string=? my-area "education")

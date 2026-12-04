@@ -21,7 +21,8 @@ import {
     EASY_MARKET_MIN_PROJECTS,
     HARD_MARKET_MIN_PROJECTS,
     PLAY_ROUNDS_DEFAULT,
-    ROUND_DELAY_MS_DEFAULT
+    ROUND_DELAY_MS_DEFAULT,
+    LOBBY_QUESTIONS
 } from './constants';
 
 export class GameEngine {
@@ -80,6 +81,10 @@ export class GameEngine {
         };
         this.state.bots.push(newBot);
         if (this.onStateChange) this.onStateChange();
+        if (this.state.phase === 'start') {
+            const questionIndex = (this.state.bots.length - 1) % LOBBY_QUESTIONS.length;
+            void this.askLobbyQuestion(newBot, LOBBY_QUESTIONS[questionIndex]);
+        }
         return true;
     }
 
@@ -248,6 +253,41 @@ export class GameEngine {
         if (this.state.recentEvents.length > 30) {
             this.state.recentEvents = this.state.recentEvents.slice(-30);
         }
+    }
+
+    private async askLobbyQuestion(bot: Bot, question: string) {
+        const stateForBot: GameState = {
+            ...this.state,
+            currentBotName: bot.name,
+            lobbyQuestion: question,
+        };
+        let answer = 'Did not answer';
+
+        try {
+            const action = await this.botInterpreter.run(bot.code, stateForBot, bot.name || bot.id);
+            if (action.type === 'chat' && action.message.trim().length > 0) {
+                answer = action.message;
+            }
+        } catch (error) {
+            console.warn(`[LobbyQuestionError] ${bot.name}: ${error instanceof Error ? error.message : error}`);
+        }
+
+        if (this.state.phase !== 'start' || !this.state.bots.includes(bot)) {
+            return;
+        }
+
+        this.state.recentEvents.push({
+            type: 'lobby-chat',
+            round: this.state.round,
+            botName: bot.name,
+            detail: `${bot.name}: ${answer}`,
+            question,
+            answer,
+        });
+        if (this.state.recentEvents.length > 30) {
+            this.state.recentEvents = this.state.recentEvents.slice(-30);
+        }
+        if (this.onStateChange) this.onStateChange();
     }
 
     private processBotAction(bot: Bot, action: BotAction) {
@@ -496,6 +536,9 @@ export class GameEngine {
         this.state = this.createInitialState();
         this.state.bots = resetBots;
         this.setPhase('start');
+        this.state.bots.forEach((bot, index) => {
+            void this.askLobbyQuestion(bot, LOBBY_QUESTIONS[index % LOBBY_QUESTIONS.length]);
+        });
         if (this.onStateChange) this.onStateChange();
     }
 }

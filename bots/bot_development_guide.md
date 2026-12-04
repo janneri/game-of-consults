@@ -137,12 +137,28 @@ The starter bots use these same building blocks: `let*` stores values, `if` and 
 - **Game Info**
   - `(projects state)` — List of all projects (alias for `get-projects`).
   - `(courses state)` — List of all available courses.
+  - `(game-phase state)` — Returns `"start"` in the lobby, `"play"` during the game, and `"end"` after the game.
+  - `(lobby-question state)` — Returns this bot's consulting question before the game starts, or `#f` when there is no lobby question.
 - **Actions**
   - `(rest)` — Returns a rest action.
   - `(move area-name)` — Move to an area.
   - `(study course-id)` — Study a course (takes course ID, NOT skill name).
   - `(offer-project project-id)` — Offer to work on a project.
   - `(chat message)` — Send a chat message.
+
+Use `game-phase` as the first branch of your existing `cond` to answer in the lobby, then keep the gameplay branches unchanged:
+
+```scheme
+(let* ((me (self state))
+       (my-energy (energy me)))
+  (cond
+    ((string=? (game-phase state) "start")
+     (chat "I would validate assumptions, align stakeholders, and agree on measurable next steps."))
+    ((< my-energy 30)
+     (rest))
+    (else
+     (move "easy-market"))))
+```
 - **Project/Course Helpers**
   - `(has-enough-skills bot project)` — Returns `#t` if `bot` has all required skills for `project`, else `#f`.
   - `(project-area project)` — Returns the area of a project.
